@@ -1,26 +1,141 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4efe8;
+  --foreground: #3c3c3b;
+  --header-height: 4rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 768px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --header-height: 4.5rem;
   }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* clip, not hidden: `hidden` makes a scroll container and kills the
+     sticky header. `clip` stops sideways overflow without doing that. */
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-general), sans-serif;
+}
+
+.dm-serif-display {
+  font-family: var(--font-dm-serif-display), serif;
+}
+
+/* Freezes the page behind the mobile menu panel. Set on <html>, not <body>:
+   html already owns viewport overflow here (via overflow-x above), so a lock
+   on body would not stop the page scrolling. Mobile only — the desktop
+   dropdown is small and shouldn't block scrolling. */
+@media (max-width: 767px) {
+  html.menu-open,
+  html.menu-open body {
+    overflow: hidden;
+  }
+}
+
+/* Viewport minus the header. svh keeps mobile browser chrome from cutting it. */
+.h-hero {
+  height: calc(100vh - var(--header-height));
+  height: calc(100svh - var(--header-height));
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 1200ms ease-in-out;
+}
+
+/* Hero copy: each element rises and fades in, staggered via --delay. */
+@keyframes content-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-content-rise {
+  opacity: 0;
+  animation: content-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dropdown-in {
+  animation: dropdown-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top right;
+}
+
+/* Mobile: the menu reads as the header expanding downward, so it wipes down
+   from the header edge. Desktop: a small dropdown anchored to the button. */
+@keyframes panel-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menu-panel {
+  animation: panel-down 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .menu-panel {
+    animation: dropdown-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: top right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-down,
+  .animate-content-rise,
+  .animate-dropdown-in,
+  .menu-panel {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
